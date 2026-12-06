@@ -1,6 +1,6 @@
 package:
   name: python/install
-  version: 2.0.2
+  version: 2.0.3
   description: Install Python, a programming language that lets you work quickly and integrate systems more effectively
   source_code_url: https://github.com/rwx-cloud/packages/tree/main/python/install
   issue_tracker_url: https://github.com/rwx-cloud/packages/issues
@@ -107,6 +107,18 @@ tasks:
       mkdir -p "$HOME/.pythons"
       rm -rf "$path_to_python_home"
       mv "$source_dir" "$path_to_python_home"
+      # mise writes its install path into the sysconfig data. Point it at the
+      # final home, so that build paths are correct and the output is the same
+      # on every install. The package tests set
+      # PYTHON_INSTALL_EXPECT_SYSCONFIG_PATH=true, so that they fail when mise
+      # stops writing the path and this step is no longer needed.
+      sysconfig_files=$(find "$path_to_python_home/lib" -maxdepth 2 -name '_sysconfigdata_*.py')
+      if grep -q -F "$source_dir" $sysconfig_files; then
+        sed -i "s|$source_dir|$path_to_python_home|g" $sysconfig_files
+      elif [ "${PYTHON_INSTALL_EXPECT_SYSCONFIG_PATH:-false}" = "true" ]; then
+        echo "The sysconfig data no longer contains the mise install path, so python/install no longer needs to rewrite it." > "$(mktemp "$RWX_ERRORS/error-XXXX")"
+        exit 1
+      fi
       rm -rf "$mise_dir"
       echo "Installed Python $resolved_version!"
 
