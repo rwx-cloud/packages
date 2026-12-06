@@ -33,6 +33,16 @@ cat <<EOF >> /etc/apt/apt.conf.d/91-apt-get-assume-yes
 APT::Get::Assume-Yes "true";
 EOF
 
+# Skip debconf's dpkg-preconfigure hook. With the noninteractive frontend it
+# only extracts templates, which takes seconds per install on Debian 13 and
+# Ubuntu 26.04. --force-confold above keeps this edit when debconf upgrades.
+sed -i 's|^\([[:space:]]*DPkg::Pre-Install-Pkgs.*dpkg-preconfigure.*\)$|// \1|' /etc/apt/apt.conf.d/70debconf
+apt_config="$(apt-config dump)"
+if grep -q dpkg-preconfigure <<< "$apt_config"; then
+  echo "Failed to disable dpkg-preconfigure in /etc/apt/apt.conf.d/70debconf" >&2
+  exit 1
+fi
+
 echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 uid_1000_user="$(id -un 1000)"
