@@ -51,3 +51,20 @@ tasks:
     use: base
     docker: true
     run: docker run hello-world
+
+  - key: test-no-preconfigure
+    use: base
+    run: |
+      cat /etc/apt/apt.conf.d/70debconf
+      # Capture first, so that a broken apt configuration fails the test.
+      apt_config="$(apt-config dump)"
+      test -z "$(grep dpkg-preconfigure <<< "$apt_config" || true)"
+
+      # A package with debconf questions still takes the preseeded answers.
+      echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | sudo debconf-set-selections
+      echo 'locales locales/default_environment_locale select en_US.UTF-8' | sudo debconf-set-selections
+      sudo apt-get update -q
+      sudo apt-get install -y -q --no-install-recommends locales 2>&1 | tee install.log
+      test -z "$(grep 'Preconfiguring packages' install.log || true)"
+      locale -a
+      locale -a | grep -q -i '^en_US\.utf8$'
