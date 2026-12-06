@@ -4,16 +4,32 @@ base:
   arch: ${{ init.base-arch }}
 
 tasks:
+  # Fails when the mise install path is no longer in the sysconfig data, so
+  # that maintainers notice when the rewrite in rwx-package.yml may no longer
+  # be needed. Older versions can still need it after newer builds change.
   - key: install-3-14-7
     call: ${{ init.package-digest }}
     with:
       python-version: 3.14.7
+    env:
+      PYTHON_INSTALL_EXPECT_SYSCONFIG_PATH: "true"
 
   - key: install-3-14-7--assert
     use: install-3-14-7
     run: |
       python --version | grep 'Python 3\.14\.7'
       pip --version | grep '(python 3\.14)'
+
+  - key: install-3-14-7--assert-sysconfig-paths
+    use: install-3-14-7
+    run: |
+      python - <<'EOF'
+      import sys, sysconfig
+      for name in ["prefix", "LIBDIR", "INCLUDEPY", "BINDIR"]:
+          value = sysconfig.get_config_var(name)
+          assert value.startswith(sys.prefix), f"{name} is {value}, outside {sys.prefix}"
+      EOF
+      test -z "$(grep -r -l '/tmp/' "$(python -c 'import sys; print(sys.prefix)')/lib/python3.14/_sysconfigdata_"*.py || true)"
 
   - key: install-3-14-7--test-pip-install
     use: install-3-14-7
