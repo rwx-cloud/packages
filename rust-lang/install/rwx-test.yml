@@ -31,6 +31,27 @@ tasks:
     use: install-1-83-0
     run: rustc --version | grep "1.83.0"
 
+  - key: install-1-83-0--assert-no-docs
+    use: install-1-83-0
+    run: |
+      test ! -e /usr/local/share/doc/rust/html
+      cargo --version
+      rustfmt --version
+      cargo clippy --version
+      cargo new hello
+      cd hello && cargo check
+
+  - key: install-1-83-0-with-docs
+    use: system-packages
+    call: ${{ init.package-digest }}
+    with:
+      rust-version: 1.83.0
+      install-docs: true
+
+  - key: install-1-83-0-with-docs--assert-docs
+    use: install-1-83-0-with-docs
+    run: test -e /usr/local/share/doc/rust/html/index.html
+
   - key: install-1-0-0
     use: system-packages
     call: ${{ init.package-digest }}

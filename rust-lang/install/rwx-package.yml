@@ -1,6 +1,6 @@
 package:
   name: rust-lang/install
-  version: 1.1.2
+  version: 1.2.0
   description: Install Rust, a language empowering everyone to build reliable and efficient software.
   source_code_url: https://github.com/rwx-cloud/packages/tree/main/rust-lang/install
   issue_tracker_url: https://github.com/rwx-cloud/packages/issues
@@ -10,6 +10,9 @@ package:
     rust-version:
       description: "Version of Rust to install"
       required: true
+    install-docs:
+      description: "Install the rust-docs component (about 45,000 HTML files, 840 MB)"
+      default: false
 
 tasks:
   - key: install
@@ -122,7 +125,11 @@ tasks:
       # Install Rust
       mkdir rustup
       tar -xzf rustup.tar.gz -C rustup
-      rwx_maybe_sudo rustup/*/install.sh
+      if [ "${INSTALL_DOCS}" = "true" ]; then
+        rwx_maybe_sudo rustup/*/install.sh
+      else
+        rwx_maybe_sudo rustup/*/install.sh --without=rust-docs,rust-docs-json-preview
+      fi
       rm -rf rustup.tar.gz rustup
 
       echo "Installed Rust and components"
@@ -132,3 +139,4 @@ tasks:
     filter: []
     env:
       RUST_VERSION: ${{ params.rust-version }}
+      INSTALL_DOCS: ${{ params.install-docs }}
