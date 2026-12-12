@@ -52,6 +52,12 @@ tasks:
     docker: true
     run: docker run hello-world
 
+  - key: test-security-suite
+    use: base
+    run: |
+      sudo apt-get update -q
+      apt-cache policy | grep -E -- '-security/main '
+
   - key: test-no-preconfigure
     use: base
     run: |

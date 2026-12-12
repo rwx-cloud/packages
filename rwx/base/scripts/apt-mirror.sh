@@ -35,7 +35,7 @@ case "$(rwx_os_name)" in
     cat > /etc/apt/sources.list.d/ubuntu.sources <<EOF
 Types: deb
 URIs: http://${archive_mirror}/
-Suites: ${codename} ${codename}-updates ${codename}-backports
+Suites: ${codename} ${codename}-updates ${codename}-backports ${codename}-security
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 EOF
