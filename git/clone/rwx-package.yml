@@ -1,6 +1,6 @@
 package:
   name: git/clone
-  version: 2.4.1
+  version: 2.4.2
   description: Clone git repositories over ssh or http, with support for Git Large File Storage (LFS)
   source_code_url: https://github.com/rwx-cloud/packages/tree/main/git/clone
   issue_tracker_url: https://github.com/rwx-cloud/packages/issues
@@ -109,7 +109,7 @@ tasks:
             rwx_maybe_sudo apt-get -y clean
             ;;
           apk)
-            apk_packages=$(echo "$packages_to_install" | sed 's/openssh-client/openssh/g')
+            apk_packages=$(echo "$packages_to_install" | sed 's/openssh-client/openssh-client-default/g')
             rwx_maybe_sudo apk add --no-cache $apk_packages
             ;;
         esac
