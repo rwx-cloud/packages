@@ -31,7 +31,7 @@ tasks:
 
   - key: code
     use: system-packages
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: ...
 ```
@@ -41,7 +41,7 @@ tasks:
 ```yaml
 tasks:
   - key: code
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: https://github.com/YOUR_ORG/YOUR_REPO.git
       ref: main
@@ -67,7 +67,7 @@ If you're using GitHub, RWX will automatically provide a token that you can use 
 ```yaml
 tasks:
   - key: code
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: https://github.com/YOUR_ORG/PROJECT.git
       ref: ${{ init.ref }}
@@ -81,7 +81,7 @@ Pass the token provided by RWX's Cursor Origin integration using `cursor-origin-
 ```yaml
 tasks:
   - key: code
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: https://origin.cursor.com/YOUR_ORG/PROJECT.git
       ref: ${{ init.ref }}
@@ -102,7 +102,7 @@ tasks:
 
   - key: code
     use: entire
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: entire://aws-us-east-2.entire.io/et/YOUR_PROJECT/YOUR_REPO
       ref: main
@@ -116,7 +116,7 @@ Subsequent Git operations can authenticate by setting `ENTIRE_TOKEN` in the task
 ```yaml
 tasks:
   - key: code
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: git@github.com:YOUR_ORG/PROJECT.git
       ref: ${{ init.ref }}
@@ -124,6 +124,10 @@ tasks:
 ```
 
 You'll want to store your SSH key as a [vault secret](https://www.rwx.com/docs/rwx/vaults).
+
+## SHA-256 Repositories
+
+`git/clone` supports repositories that use SHA-256 object names. It detects the format from the resolved commit SHA, so no extra parameters are needed, and `ref` may be a 64-character commit SHA. Cloning a SHA-256 repository requires Git 2.29 or later in the task's image.
 
 ## Metadata
 
@@ -134,7 +138,7 @@ If you need to reference one of these to alter behavior of a task, be sure to in
 ```yaml
 tasks:
   - key: code
-    call: git/clone 2.4.2
+    call: git/clone 2.5.0
     with:
       repository: https://github.com/YOUR_ORG/YOUR_REPO.git
       ref: main
@@ -211,7 +215,7 @@ For most usage, it's as easy as:
 tasks:
   - key: code
 -    call: git/clone 1.9.5
-+    call: git/clone 2.4.2
++    call: git/clone 2.5.0
     with:
       repository: https://github.com/YOUR_ORG/PROJECT.git
       ref: ${{ init.ref }}

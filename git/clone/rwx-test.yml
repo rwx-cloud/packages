@@ -118,6 +118,40 @@ tasks:
       test -e git-clone
       ! test -e .git
 
+  # GitHub's SHA-256 repositories are in public preview; no rwx-cloud fixture exists yet.
+  - key: git-clone--test-sha256-commit
+    call: ${{ init.package-digest }}
+    use: system-packages
+    with:
+      repository: https://github.com/bored-engineer/sha256.git
+      ref: 314fbed4df59c6580d9225965bfa3232726c582d98c380e2972d6bd4f7757f2e
+
+  - key: git-clone--test-sha256-commit--assert
+    use: git-clone--test-sha256-commit
+    run: |
+      ! test -e .git
+      test "$RWX_GIT_COMMIT_SHA" = 314fbed4df59c6580d9225965bfa3232726c582d98c380e2972d6bd4f7757f2e
+    env:
+      RWX_GIT_COMMIT_SHA:
+        cache-key: included
+
+  - key: git-clone--test-sha256-branch-preserve-git-dir
+    call: ${{ init.package-digest }}
+    use: system-packages
+    with:
+      repository: https://github.com/bored-engineer/sha256.git
+      ref: sha256
+      preserve-git-dir: true
+
+  - key: git-clone--test-sha256-branch-preserve-git-dir--assert
+    use: git-clone--test-sha256-branch-preserve-git-dir
+    run: |
+      test "$(git rev-parse --show-object-format)" = sha256
+      test "$(git symbolic-ref --short HEAD)" = sha256
+      test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/sha256 | cut -f1)"
+      git fetch
+      git status | grep -q "nothing to commit, working tree clean"
+
   - key: git-clone--test-path
     call: ${{ init.package-digest }}
     use: system-packages
