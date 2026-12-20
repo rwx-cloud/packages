@@ -125,10 +125,6 @@ tasks:
 
 You'll want to store your SSH key as a [vault secret](https://www.rwx.com/docs/rwx/vaults).
 
-## SHA-256 Repositories
-
-`git/clone` supports repositories that use SHA-256 object names. It detects the format from the resolved commit SHA, so no extra parameters are needed, and `ref` may be a 64-character commit SHA. Cloning a SHA-256 repository requires Git 2.29 or later in the task's image.
-
 ## Metadata
 
 Tasks which `use` this leaf will have access to metadata about the cloned repository. Each of these environment variables are configured to have no impact to subsequent tasks' cache keys by default. With no additional configuration, it's safe to use these as metadata for tools which request additional context of the environment they run in (e.g. code coverage, parallel test runners, etc.).

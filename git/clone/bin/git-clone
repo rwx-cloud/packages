@@ -24,7 +24,6 @@ cd "${CHECKOUT_PATH}"
 GIT_CLONE_CHECKOUT_REF=refs/rwx/git-clone/checkout
 
 if [ ! -d .git ]; then
-  # Git before 2.29 has no --object-format, so pass it only when SHA-1 is not wanted.
   if [ "${OBJECT_FORMAT}" = sha256 ]; then
     git init --object-format=sha256 -b main
   else
