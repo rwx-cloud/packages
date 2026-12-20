@@ -118,6 +118,46 @@ tasks:
       test -e git-clone
       ! test -e .git
 
+  - key: git-clone--test-sha256-commit
+    call: ${{ init.package-digest }}
+    use: system-packages
+    with:
+      repository: https://github.com/rwx-cloud/test-checkout-package-sha256.git
+      ref: 7800e0258a45bef19ba543723d5851e47e0ed09c0d77e6bdfa6dfb4c9ccc70c1
+
+  - key: git-clone--test-sha256-commit--assert
+    use: git-clone--test-sha256-commit
+    run: |
+      ! test -e .git
+      test -e file-in-repo.txt
+      test "$RWX_GIT_COMMIT_SHA" = 7800e0258a45bef19ba543723d5851e47e0ed09c0d77e6bdfa6dfb4c9ccc70c1
+    env:
+      RWX_GIT_COMMIT_SHA:
+        cache-key: included
+
+  - key: git-clone--test-sha256-branch-preserve-git-dir-lfs
+    call: ${{ init.package-digest }}
+    use: system-packages
+    with:
+      repository: https://github.com/rwx-cloud/test-checkout-package-sha256.git
+      ref: do-not-delete-this-branch
+      github-token: ${{ github['rwx-cloud'].token }}
+      preserve-git-dir: true
+      lfs: true
+
+  - key: git-clone--test-sha256-branch-preserve-git-dir-lfs--assert
+    use: git-clone--test-sha256-branch-preserve-git-dir-lfs
+    run: |
+      test "$(git rev-parse --show-object-format)" = sha256
+      test "$(git symbolic-ref --short HEAD)" = do-not-delete-this-branch
+      test "$(git rev-parse HEAD)" = 7800e0258a45bef19ba543723d5851e47e0ed09c0d77e6bdfa6dfb4c9ccc70c1
+      test "$(git rev-parse refs/remotes/origin/do-not-delete-this-branch)" = "$(git rev-parse HEAD)"
+      grep -q "lfs file" lfs-file.txt
+      git fetch
+      git status | grep -q "nothing to commit, working tree clean"
+    env:
+      GITHUB_TOKEN: ${{ github['rwx-cloud'].token }}
+
   - key: git-clone--test-path
     call: ${{ init.package-digest }}
     use: system-packages

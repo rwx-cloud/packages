@@ -24,7 +24,11 @@ cd "${CHECKOUT_PATH}"
 GIT_CLONE_CHECKOUT_REF=refs/rwx/git-clone/checkout
 
 if [ ! -d .git ]; then
-  git init -b main
+  if [ "${OBJECT_FORMAT}" = sha256 ]; then
+    git init --object-format=sha256 -b main
+  else
+    git init -b main
+  fi
   git remote add origin "${CHECKOUT_REPOSITORY}"
 fi
 

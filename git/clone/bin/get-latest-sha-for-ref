@@ -78,6 +78,14 @@ echo "Latest SHA for ${CHECKOUT_REF}: ${RESOLVED_SHA}"
 printf '%s' "${RESOLVED_SHA}" >> "$RWX_VALUES/sha"
 printf '%s' "${RESOLVED_REF}" >> "$RWX_VALUES/ref"
 
+if printf '%s' "${RESOLVED_SHA}" | grep -Eq '^[0-9a-f]{64}$'; then
+  OBJECT_FORMAT=sha256
+else
+  OBJECT_FORMAT=sha1
+fi
+echo "Object format: ${OBJECT_FORMAT}"
+printf '%s' "${OBJECT_FORMAT}" >> "$RWX_VALUES/object-format"
+
 mkdir -p "${CHECKOUT_PATH}"
 cd "${CHECKOUT_PATH}"
 CHECKOUT_PATH="$(pwd -P)"

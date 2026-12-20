@@ -1,6 +1,6 @@
 package:
   name: git/clone
-  version: 2.4.2
+  version: 2.5.0
   description: Clone git repositories over ssh or http, with support for Git Large File Storage (LFS)
   source_code_url: https://github.com/rwx-cloud/packages/tree/main/git/clone
   issue_tracker_url: https://github.com/rwx-cloud/packages/issues
@@ -236,7 +236,7 @@ tasks:
     filter:
       workspace: []
       ${{ run.dir }}: [.patches]
-    cache: ${{ params.ref =~ '^[0-9a-f]{40}$' }}
+    cache: ${{ params.ref =~ '^([0-9a-f]{40}|[0-9a-f]{64})$' }}
 
   - key: install-lfs
     run: |
@@ -288,6 +288,7 @@ tasks:
       CHECKOUT_REF: ${{ params.ref }}
       RESOLVED_SHA: ${{ tasks.get-latest-sha-for-ref.values.sha }}
       RESOLVED_REF: ${{ tasks.get-latest-sha-for-ref.values.ref }}
+      OBJECT_FORMAT: ${{ tasks.get-latest-sha-for-ref.values.object-format }}
       CHECKOUT_REPOSITORY: ${{ params.repository }}
       META_REF: ${{ params.meta-ref }}
       LFS: ${{ params.lfs }}
